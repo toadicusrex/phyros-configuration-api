@@ -1,0 +1,15 @@
+name: Build and deploy to Development
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  development:
+    uses: Phyros-Corp/Phyros.Github.Workflows/.github/workflows/build_n_deploy_to_dev.yml@master
+    with:
+      docker_build_context: ./src
+      docker_build_file: ./src/Phyros.Configuration.Api/Dockerfile
+      helm_release_name: configuration-api
+    secrets: inherit

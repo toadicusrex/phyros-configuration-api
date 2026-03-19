@@ -1,0 +1,72 @@
+﻿@using Phyros.Configuration.BlazorClient.Interfaces
+@using Phyros.Configuration.BlazorClient.Models
+@inject IFeatureToggleService ToggleService
+@if (Show)
+{
+    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Toggle</h5>
+                    <button type="button" class="btn-close" @onclick="CloseModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="organizationalUnit" class="form-label">Organizational Unit</label>
+                        <input type="text" class="form-control" id="organizationalUnit" @bind="organizationalUnit" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="key" class="form-label">Key</label>
+                        <input type="text" class="form-control" id="key" @bind="key" />
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="enabled" @bind="enabled" />
+                        <label class="form-check-label" for="enabled">Enabled</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseModal">Close</button>
+                    <button type="button" class="btn btn-primary" @onclick="HandleSubmit">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Show { get; set; }
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+    [Parameter] public EventCallback OnToggleAdded { get; set; }
+
+    private string key = string.Empty;
+    private string organizationalUnit = string.Empty;
+    private bool enabled = false;
+
+    private async Task HandleSubmit()
+    {
+        if(!string.IsNullOrWhiteSpace(key))
+        {
+            var newToggle = new NewFeatureToggleDto
+                {
+                    Key = key,
+                    OrganizationalUnit = organizationalUnit,
+                    Enabled = enabled
+                };
+
+            await ToggleService.AddNewFeatureToggle(newToggle);
+
+            // Trigger the refresh in the parent component
+            await OnToggleAdded.InvokeAsync(null);
+            
+        }
+
+        // Handle form submission, e.g., call an API to create the toggle
+        // After submission, close the modal
+        await OnClose.InvokeAsync(false);
+    }
+
+    private void CloseModal()
+    {
+        OnClose.InvokeAsync(false);
+    }
+}

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Semver" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Phyros.Configuration.Models\Phyros.Configuration.Models.csproj" />
+    <ProjectReference Include="..\Phyros.FeatureToggles.Models\Phyros.FeatureToggles.Models.csproj" />
+  </ItemGroup>
+
+</Project>

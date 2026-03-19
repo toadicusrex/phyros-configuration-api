@@ -1,0 +1,14 @@
+name: Pull Request Build
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  build_in_pr:
+    uses: Phyros-Corp/Phyros.Github.Workflows/.github/workflows/build_no_push.yml@master
+    with:
+      docker_build_context: ./src
+      docker_build_file: ./src/Phyros.Configuration.Api/Dockerfile
+    secrets: inherit

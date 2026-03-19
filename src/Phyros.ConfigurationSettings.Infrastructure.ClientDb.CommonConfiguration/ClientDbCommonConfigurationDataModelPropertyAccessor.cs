@@ -1,0 +1,5 @@
+﻿using Phyros.ConfigurationSettings.Infrastructure.ClientDb.CommonConfiguration.DataContext;
+
+namespace Phyros.ConfigurationSettings.Infrastructure.ClientDb.CommonConfiguration;
+
+public delegate string ClientDbCommonConfigurationDataModelPropertyAccessor(CommonConfigurationDataModel model);

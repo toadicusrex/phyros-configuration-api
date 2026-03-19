@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Phyros.TenancyConfiguration" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Phyros.Configuration.Infrastructure.Mssql\Phyros.Configuration.Infrastructure.Mssql.csproj" />
+    <ProjectReference Include="..\Phyros.ConfigurationSettings.Infrastructure\Phyros.ConfigurationSettings.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

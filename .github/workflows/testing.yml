@@ -1,0 +1,14 @@
+name: Deploy to Testing
+
+on:
+  release:
+    types:
+      - published
+
+jobs:
+  testing:
+    uses: Phyros-Corp/Phyros.Github.Workflows/.github/workflows/deploy_to_testing_or_production.yml@master
+    with:
+      environment: testing
+      helm_release_name: configuration-api
+    secrets: inherit

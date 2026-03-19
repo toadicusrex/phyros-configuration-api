@@ -1,0 +1,47 @@
+﻿@using Phyros.Configuration.BlazorClient.Interfaces
+@using Phyros.Configuration.BlazorClient.Models
+@inject IFeatureToggleService ToggleService
+@if (Show)
+{
+    <div class="modal show d-block" tabindex="-1" style="background-color: rgba(0, 0, 0, 0.5);">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Change Organizational Unit</h5>
+                    <button type="button" class="btn-close" @onclick="CloseOUModal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="organizationalUnit" class="form-label">Organizational Unit</label>
+                        <input type="text" class="form-control" id="organizationalUnit" @bind="organizationalUnit" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @onclick="CloseOUModal">Close</button>
+                    <button type="button" class="btn btn-primary" @onclick="HandleSubmit">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Show { get; set; }
+    [Parameter] public EventCallback<bool> OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnOUChanged { get; set; }
+
+    private string key = string.Empty;
+    private string organizationalUnit = string.Empty;
+    private bool enabled = false;
+
+    private async Task HandleSubmit()
+    {
+        await OnOUChanged.InvokeAsync(organizationalUnit);
+        await OnClose.InvokeAsync(false);
+    }
+
+    private void CloseOUModal()
+    {
+        OnClose.InvokeAsync(false);
+    }
+}

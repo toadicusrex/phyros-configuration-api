@@ -1,0 +1,25 @@
+name: Manual deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to deploy'
+        required: true
+        type: string
+      environment:
+        description: 'Environment to run deploy against'
+        type: choice
+        required: true
+        options:
+        - development
+        - testing
+        - production
+
+jobs:
+  manual:
+    uses: Phyros-Corp/Phyros.Github.Workflows/.github/workflows/manual_deploy.yml@master
+    with:
+      environment: ${{ inputs.environment }}
+      helm_release_name: configuration-api
+    secrets: inherit

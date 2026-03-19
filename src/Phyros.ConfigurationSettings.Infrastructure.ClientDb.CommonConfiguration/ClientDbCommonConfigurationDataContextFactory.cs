@@ -1,0 +1,6 @@
+﻿using Phyros.ConfigurationSettings.Infrastructure.ClientDb.CommonConfiguration.DataContext;
+using Phyros.OrganizationalUnits;
+
+namespace Phyros.ConfigurationSettings.Infrastructure.ClientDb.CommonConfiguration;
+
+public delegate Task<ClientDbCommonConfigurationDataContext?> ClientDbCommonConfigurationDataContextFactory(OrganizationalUnit organizationalUnit);

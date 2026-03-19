@@ -1,0 +1,6 @@
+@host = https://localhost:7053
+
+GET {{host}}/weatherforecast/
+Accept: application/json
+
+###

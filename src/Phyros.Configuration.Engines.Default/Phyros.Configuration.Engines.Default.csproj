@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Phyros.Configuration.Engines\Phyros.Configuration.Engines.csproj" />
+    <ProjectReference Include="..\Phyros.ConfigurationSettings.Infrastructure\Phyros.ConfigurationSettings.Infrastructure.csproj" />
+    <ProjectReference Include="..\Phyros.FeatureToggles.Infrastructure\Phyros.FeatureToggles.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

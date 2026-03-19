@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="morelinq" />
+    <PackageReference Include="Semver" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Phyros.Configuration.Infrastructure.Mssql.ClientDb.FeatureToggles\Phyros.Configuration.Infrastructure.Mssql.ClientDb.FeatureToggles.csproj" />
+    <ProjectReference Include="..\Phyros.Configuration.Managers\Phyros.Configuration.Managers.csproj" />
+    <ProjectReference Include="..\Phyros.Configuration.Models\Phyros.Configuration.Models.csproj" />
+    <ProjectReference Include="..\Phyros.Configuration.Utilities\Phyros.Configuration.Utilities.csproj" />
+    <ProjectReference Include="..\Phyros.ConfigurationEvents.Infrastructure\Phyros.ConfigurationEvents.Infrastructure.csproj" />
+    <ProjectReference Include="..\Phyros.ConfigurationSettings.Infrastructure\Phyros.ConfigurationSettings.Infrastructure.csproj" />
+    <ProjectReference Include="..\Phyros.FeatureToggles.Infrastructure\Phyros.FeatureToggles.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

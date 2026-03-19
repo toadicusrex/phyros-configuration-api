@@ -1,0 +1,3 @@
+﻿namespace Phyros.ConfigurationSettings.Infrastructure.TenancyDatabase.ServiceBus;
+
+public delegate ServiceBusConfigurationDbContext ServiceBusConfigurationDbContextFactory();

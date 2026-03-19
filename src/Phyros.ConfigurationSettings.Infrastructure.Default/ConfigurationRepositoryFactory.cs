@@ -1,0 +1,3 @@
+﻿namespace Phyros.ConfigurationSettings.Infrastructure.Default;
+
+public delegate Task<IConfigurationSettingRepository> ConfigurationSettingRepositoryFactory(string factoryRegisteredName);

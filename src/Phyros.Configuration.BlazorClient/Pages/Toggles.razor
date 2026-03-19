@@ -1,0 +1,226 @@
+﻿@page "/toggles"
+@using Phyros.Configuration.BlazorClient.Interfaces
+@using Phyros.Configuration.BlazorClient.Models
+@rendermode InteractiveWebAssembly
+@inject IFeatureToggleService ToggleService
+@inject ISnackbar Snackbar
+
+<PageTitle>Feature Toggles</PageTitle>
+
+<h1>Feature Toggles (@toggleCount)</h1>
+
+<style type="text/css">
+    .breadcrumb-container {
+        background-color: lightgrey;
+        font-size: 1.1em;
+        width: 100%;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="breadcrumb-container">
+    Current OU: <strong>@ToggleService.FormatOU(currentOU)</strong>
+</div>
+
+<button id="changeOU" class="btn btn-primary" @onclick="ShowChangeOUModal">Change Organizational Unit (OU)</button>
+<button id="addToggle" class="btn btn-primary" @onclick="ShowAddToggleModal">Add Toggle</button>
+
+<AddToggleModal Show="showToggleModal" OnClose="CloseAddToggleModal" OnToggleAdded="RefreshToggles" />
+<EditToggleModal Show="showEditModal"
+                 OnClose="CloseEditToggleModal"
+                 Toggle="selectedToggle"
+                 ToggleKey="@selectedToggleKey"
+                 OnToggleUpdated="RefreshToggles" />
+
+<ChangeOUModal Show="showOUModal" OnClose="CloseChangeOUModal" OnOUChanged="OUChanged" />
+
+@if (toggles is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Org Unit</th>
+                <th>Enabled?</th>
+                <th>Locked?</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in toggles)
+            {
+                string orgUnit = ToggleService.FormatOU(item.Value.OrganizationalUnit);
+                <tr>
+                    <td>@item.Key</td>
+                    <td>@orgUnit</td>
+                    <td>
+                        @if (item.Value.Enabled)
+                        {
+                            <i class="bi bi-toggle2-on h4" style="color: green" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-toggle2-off h4" style="color:grey" />
+                        }
+                    </td>
+                    <td>
+                        @if (item.Value.Locked)
+                        {
+                            <span class="bi bi-lock-fill h4" style="color: red" />
+                        }
+                        else
+                        {
+                            <span class="bi bi-unlock-fill h4" style="color:green" />
+                        }
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" @onclick="() => EditToggle(item.Key)">Edit</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+
+@code {
+    private FeatureToggleTreeNodeDto? toggleTree;
+    private Dictionary<string, FeatureToggleWithOrganizationalUnitDto> toggles = new();
+    private bool showToggleModal = false;
+    private bool showOUModal = false;
+    private string currentOU = "";
+    private int toggleCount;
+    private bool showEditModal = false;
+    private FeatureToggleWithOrganizationalUnitDto? selectedToggle;
+    private string selectedToggleKey = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadToggles();
+    }
+
+    private void ShowMessage(string message)
+    {
+        // TODO: Figure out why this isn't showing
+        this.Snackbar.Clear();
+        this.Snackbar.Configuration.PositionClass = Defaults.Classes.Position.TopRight;
+        this.Snackbar.Add(message, Severity.Success);
+        Console.WriteLine("Updating Snackbar...");
+    }
+
+    private async Task LoadToggles()
+    {
+        Console.WriteLine("Loading toggles...");
+        toggleTree = await ToggleService.GetFeatureToggleTree(currentOU);
+        toggles = toggleTree.Toggles ?? new Dictionary<string, FeatureToggleWithOrganizationalUnitDto>();
+        var nodes = toggleTree.Nodes ?? new Dictionary<string, FeatureToggleTreeNodeDto>();
+
+        var ouParts = currentOU.Split('.');
+
+        ProcessNodesByOU(nodes, toggles, ouParts, 0);
+
+        toggleCount = toggles.Count;
+        ShowMessage($"Loaded {toggleCount} toggles for OU: {ToggleService.FormatOU(currentOU)}");
+    }
+
+    // Recursive method to process nodes by OU
+    private void ProcessNodesByOU(
+        Dictionary<string, FeatureToggleTreeNodeDto> nodes,
+        Dictionary<string, FeatureToggleWithOrganizationalUnitDto> toggles,
+        string[] ouParts,
+        int ouIndex)
+    {
+        // Check if there are still OU parts left to process
+        if (ouIndex >= ouParts.Length)
+        {
+            return; // We've processed all parts of the OU
+        }
+
+        var currentOUPart = ouParts[ouIndex];
+
+        // Check if the current OU part exists in the current node level
+        if (nodes.ContainsKey(currentOUPart))
+        {
+            var node = nodes[currentOUPart];
+            Console.WriteLine($"Processing node {currentOUPart}");
+
+            // Process toggles at the current node
+            if (node.Toggles != null)
+            {
+                foreach (var item in node.Toggles)
+                {
+                    var wasAdded = toggles.TryAdd(item.Key, item.Value);
+                    if (!wasAdded)
+                    {
+                        if (!toggles[item.Key].Locked)
+                        {
+                            Console.WriteLine($"Overwriting {item.Key} with {item.Value.OrganizationalUnit}");
+                            toggles[item.Key] = item.Value;
+                        }
+                    }
+                }
+            }
+
+            // Recursively process sub-nodes if more OU parts remain
+            if (node.Nodes != null && ouIndex + 1 < ouParts.Length)
+            {
+                ProcessNodesByOU(node.Nodes, toggles, ouParts, ouIndex + 1);
+            }
+        }
+        else
+        {
+            Console.WriteLine($"OU part '{currentOUPart}' not found in nodes at this level");
+        }
+    }
+
+    private void ShowAddToggleModal()
+    {
+        showToggleModal = true;
+    }
+
+    private void CloseAddToggleModal(bool show)
+    {
+        showToggleModal = show;
+    }
+
+    private void ShowChangeOUModal()
+    {
+        showOUModal = true;
+    }
+
+    private void EditToggle(string toggleKey)
+    {
+        if (toggles.TryGetValue(toggleKey, out var toggle))
+        {
+            selectedToggle = toggle;
+            selectedToggleKey = toggleKey;
+            showEditModal = true;
+        }
+    }
+
+    private void CloseEditToggleModal(bool show)
+    {
+        showEditModal = show;
+        selectedToggle = null;
+    }
+
+    private void CloseChangeOUModal(bool show)
+    {
+        showOUModal = show;
+    }
+
+    private async Task RefreshToggles()
+    {
+        await LoadToggles();
+    }
+
+    private async Task OUChanged(string OU)
+    {
+        currentOU = OU;
+        await LoadToggles();
+    }
+}

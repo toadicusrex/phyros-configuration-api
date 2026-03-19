@@ -1,0 +1,5 @@
+﻿using Phyros.OrganizationalUnits;
+
+namespace Phyros.Configuration.Infrastructure.Mssql.ClientDb.FeatureToggles.DataContext;
+
+public delegate Task<ClientDbFeatureToggleDataContext?> ClientDbFeatureToggleDataContextFactory(OrganizationalUnit organizationalUnit);
